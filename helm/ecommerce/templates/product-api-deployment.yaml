@@ -1,0 +1,44 @@
+{{- if .Values.productApi.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-api
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: product-api
+spec:
+  replicas: {{ .Values.productApi.replicaCount }}
+  selector:
+    matchLabels:
+      app: product-api
+  template:
+    metadata:
+      labels:
+        app: product-api
+    spec:
+      containers:
+      - name: product-api
+        image: "{{ .Values.productApi.image.repository }}:{{ .Values.productApi.image.tag }}"
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.productApi.service.port }}
+        env:
+        {{- range .Values.productApi.env }}
+        - name: {{ .name }}
+          value: {{ .value | quote }}
+        {{- end }}
+        resources:
+          {{- toYaml .Values.productApi.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: {{ .Values.productApi.service.port }}
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: {{ .Values.productApi.service.port }}
+          initialDelaySeconds: 30
+          periodSeconds: 5
+{{- end }}

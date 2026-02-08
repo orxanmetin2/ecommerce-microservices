@@ -1,0 +1,57 @@
+{{- if .Values.mongodb.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongodb-init-script
+  namespace: {{ .Release.Namespace }}
+data:
+  init.js: |
+    db = db.getSiblingDB('orders');
+    
+    // Create collection with validation
+    db.createCollection('orders', {
+      validator: {
+        $jsonSchema: {
+          bsonType: 'object',
+          required: ['userId', 'products', 'totalAmount', 'status'],
+          properties: {
+            userId: { bsonType: 'string' },
+            products: { bsonType: 'array' },
+            totalAmount: { bsonType: 'number' },
+            status: { enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] },
+            createdAt: { bsonType: 'date' }
+          }
+        }
+      }
+    });
+
+    // Insert sample orders
+    db.orders.insertMany([
+      {
+        userId: 'user001',
+        products: [
+          { productId: '1', name: 'iPhone 15 Pro', quantity: 1, price: 999.99 }
+        ],
+        totalAmount: 999.99,
+        status: 'delivered',
+        createdAt: new Date('2026-01-15')
+      },
+      {
+        userId: 'user002',
+        products: [
+          { productId: '2', name: 'MacBook Pro M3', quantity: 1, price: 2499.99 },
+          { productId: '4', name: 'AirPods Pro', quantity: 1, price: 249.99 }
+        ],
+        totalAmount: 2749.98,
+        status: 'shipped',
+        createdAt: new Date('2026-02-01')
+      }
+    ]);
+
+    // Create indexes
+    db.orders.createIndex({ userId: 1 });
+    db.orders.createIndex({ status: 1 });
+    db.orders.createIndex({ createdAt: -1 });
+
+    print('MongoDB initialization completed');
+{{- end }}

@@ -1,0 +1,31 @@
+{{- if .Values.postgres.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-script
+  namespace: {{ .Release.Namespace }}
+data:
+  init.sql: |
+    -- Create products table
+    CREATE TABLE IF NOT EXISTS products (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        price DECIMAL(10, 2) NOT NULL,
+        description TEXT,
+        stock INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Insert sample data
+    INSERT INTO products (name, price, description, stock) VALUES
+    ('iPhone 15 Pro', 999.99, 'Latest Apple smartphone with A17 chip', 50),
+    ('MacBook Pro M3', 2499.99, 'Professional laptop with M3 chip', 30),
+    ('iPad Air', 599.99, 'Powerful tablet for creativity', 40),
+    ('AirPods Pro', 249.99, 'Wireless earbuds with noise cancellation', 100),
+    ('Apple Watch Series 9', 399.99, 'Advanced smartwatch', 60)
+    ON CONFLICT DO NOTHING;
+
+    -- Create index
+    CREATE INDEX IF NOT EXISTS idx_products_name ON products(name);
+{{- end }}

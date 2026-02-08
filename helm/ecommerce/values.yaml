@@ -1,0 +1,167 @@
+# Default values for ecommerce chart
+
+# Global settings
+global:
+  registry: registry.gitlab.com/orxanmetin2/ecommerce-microservices
+  pullPolicy: Always
+
+# Auth API
+authApi:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: registry.gitlab.com/orxanmetin2/ecommerce-microservices/auth-api
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  env:
+    - name: REDIS_HOST
+      value: redis-service
+    - name: REDIS_PORT
+      value: "6379"
+    - name: JWT_SECRET
+      value: "change-this-in-production"
+
+# Product API
+productApi:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: registry.gitlab.com/orxanmetin2/ecommerce-microservices/product-api
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    - name: DB_HOST
+      value: postgres-service
+    - name: DB_NAME
+      value: products
+    - name: DB_USER
+      value: postgres
+    - name: DB_PASSWORD
+      value: postgres123
+
+# Order API
+orderApi:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: registry.gitlab.com/orxanmetin2/ecommerce-microservices/order-api
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8001
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  env:
+    - name: MONGO_URI
+      value: "mongodb://mongodb-service:27017/orders"
+
+# Frontend
+frontend:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: registry.gitlab.com/orxanmetin2/ecommerce-microservices/frontend
+    tag: latest
+  service:
+    type: NodePort
+    port: 3000
+    nodePort: 30080
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  env:
+    - name: NEXT_PUBLIC_AUTH_API
+      value: "http://auth-api-service:8000"
+    - name: NEXT_PUBLIC_PRODUCT_API
+      value: "http://product-api-service:8080"
+    - name: NEXT_PUBLIC_ORDER_API
+      value: "http://order-api-service:8001"
+
+# Databases
+redis:
+  enabled: true
+  image: redis:7-alpine
+  service:
+    port: 6379
+  persistence:
+    enabled: true
+    size: 1Gi
+
+postgres:
+  enabled: true
+  image: postgres:15-alpine
+  service:
+    port: 5432
+  env:
+    POSTGRES_DB: products
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres123
+  persistence:
+    enabled: true
+    size: 5Gi
+
+mongodb:
+  enabled: true
+  image: mongo:7
+  service:
+    port: 27017
+  persistence:
+    enabled: true
+    size: 5Gi
+
+# Ingress
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: ecommerce.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+          port: 3000
+        - path: /api/auth
+          pathType: Prefix
+          service: auth-api-service
+          port: 8000
+        - path: /api/products
+          pathType: Prefix
+          service: product-api-service
+          port: 8080
+        - path: /api/orders
+          pathType: Prefix
+          service: order-api-service
+          port: 8001
+  tls:
+    - secretName: ecommerce-tls
+      hosts:
+        - ecommerce.local

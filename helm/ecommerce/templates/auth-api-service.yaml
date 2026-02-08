@@ -1,0 +1,15 @@
+{{- if .Values.authApi.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-api-service
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    app: auth-api
+  ports:
+  - protocol: TCP
+    port: {{ .Values.authApi.service.port }}
+    targetPort: {{ .Values.authApi.service.port }}
+  type: {{ .Values.authApi.service.type }}
+{{- end }}

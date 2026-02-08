@@ -1,0 +1,15 @@
+{{- if .Values.orderApi.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-api-service
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    app: order-api
+  ports:
+  - protocol: TCP
+    port: {{ .Values.orderApi.service.port }}
+    targetPort: {{ .Values.orderApi.service.port }}
+  type: {{ .Values.orderApi.service.type }}
+{{- end }}

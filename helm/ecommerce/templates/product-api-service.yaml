@@ -1,0 +1,15 @@
+{{- if .Values.productApi.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-api-service
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    app: product-api
+  ports:
+  - protocol: TCP
+    port: {{ .Values.productApi.service.port }}
+    targetPort: {{ .Values.productApi.service.port }}
+  type: {{ .Values.productApi.service.type }}
+{{- end }}

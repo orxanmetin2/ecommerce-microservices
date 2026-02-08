@@ -1,0 +1,44 @@
+{{- if .Values.orderApi.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-api
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: order-api
+spec:
+  replicas: {{ .Values.orderApi.replicaCount }}
+  selector:
+    matchLabels:
+      app: order-api
+  template:
+    metadata:
+      labels:
+        app: order-api
+    spec:
+      containers:
+      - name: order-api
+        image: "{{ .Values.orderApi.image.repository }}:{{ .Values.orderApi.image.tag }}"
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.orderApi.service.port }}
+        env:
+        {{- range .Values.orderApi.env }}
+        - name: {{ .name }}
+          value: {{ .value | quote }}
+        {{- end }}
+        resources:
+          {{- toYaml .Values.orderApi.resources | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: {{ .Values.orderApi.service.port }}
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: {{ .Values.orderApi.service.port }}
+          initialDelaySeconds: 10
+          periodSeconds: 5
+{{- end }}

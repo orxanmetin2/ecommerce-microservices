@@ -1,0 +1,57 @@
+# Production environment values
+global:
+  registry: registry.gitlab.com/orxanmetin2/ecommerce-microservices
+  pullPolicy: IfNotPresent
+
+authApi:
+  replicaCount: 3
+  image:
+    tag: latest
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+productApi:
+  replicaCount: 3
+  image:
+    tag: latest
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+
+orderApi:
+  replicaCount: 3
+  image:
+    tag: latest
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+frontend:
+  replicaCount: 3
+  image:
+    tag: latest
+
+redis:
+  persistence:
+    size: 5Gi
+
+postgres:
+  persistence:
+    size: 20Gi
+
+mongodb:
+  persistence:
+    size: 20Gi
+
+ingress:
+  hosts:
+    - host: ecommerce.local
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+          port: 3000
