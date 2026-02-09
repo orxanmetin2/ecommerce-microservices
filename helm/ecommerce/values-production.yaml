@@ -2,6 +2,8 @@
 global:
   registry: registry.gitlab.com/orxanmetin2/ecommerce-microservices
   pullPolicy: IfNotPresent
+  imagePullSecrets:
+    - gitlab-registry   # <- bunu əlavə et
 
 authApi:
   replicaCount: 3
