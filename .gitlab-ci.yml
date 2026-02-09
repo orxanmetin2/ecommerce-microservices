@@ -150,9 +150,12 @@ docker-build-frontend:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
     - docker build -t $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA ./frontend
+    - docker push $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA
     - docker tag $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA $REGISTRY/frontend:latest
+    - docker push $REGISTRY/frontend:latest
   only:
     - main
+
 
 # ========================================
 # DOCKER PUSH STAGE
