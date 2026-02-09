@@ -1,22 +1,19 @@
-FROM node:18-alpine AS deps
-WORKDIR /app
-COPY package*.json ./
-RUN npm install  # npm ci əvəzinə npm install
+FROM node:18-alpine
 
-FROM node:18-alpine AS builder
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+
+# Dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy source
 COPY . .
+
+# Build
 RUN npm run build
 
-FROM node:18-alpine AS runner
-WORKDIR /app
-ENV NODE_ENV production
-COPY --from=builder /app/next.config.js ./
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-
+# Expose port
 EXPOSE 3000
-ENV PORT 3000
-CMD ["node", "server.js"]
+
+# Start
+CMD ["npm", "start"]
