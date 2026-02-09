@@ -29,21 +29,25 @@ frontend:
 
 ingress:
   hosts:
-    - host: staging.ecommerce.local
+    - host: staging.cheapgazos.store  # ✅ Dəyiş
       paths:
         - path: /
           pathType: Prefix
-          service: frontend-service  # ✅
+          service: frontend-service
           port: 3000
         - path: /api/auth
           pathType: Prefix
-          service: auth-api-service  # ✅
+          service: auth-api-service
           port: 8000
         - path: /api/products
           pathType: Prefix
-          service: product-api-service  # ✅
+          service: product-api-service
           port: 8080
         - path: /api/orders
           pathType: Prefix
-          service: order-api-service  # ✅
+          service: order-api-service
           port: 8001
+  tls:
+    - secretName: cheapgazos-tls
+      hosts:
+        - staging.cheapgazos.store
