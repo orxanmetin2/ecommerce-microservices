@@ -1,9 +1,10 @@
 # Default values for ecommerce chart
-
 # Global settings
 global:
   registry: registry.gitlab.com/orxanmetin2/ecommerce-microservices
   pullPolicy: Always
+  imagePullSecrets:
+    - gitlab-registry
 
 # Auth API
 authApi:
