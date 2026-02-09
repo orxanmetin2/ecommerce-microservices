@@ -168,7 +168,7 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
-          service: frontend
+          service: frontend-service
           port: 3000
         - path: /api/auth
           pathType: Prefix
