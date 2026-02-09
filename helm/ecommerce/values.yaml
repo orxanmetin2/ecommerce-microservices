@@ -23,6 +23,11 @@ authApi:
     requests:
       cpu: 250m
       memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
   env:
     - name: REDIS_HOST
       value: redis-service
@@ -48,6 +53,11 @@ productApi:
     requests:
       cpu: 500m
       memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
   env:
     - name: DB_HOST
       value: postgres-service
@@ -75,6 +85,11 @@ orderApi:
     requests:
       cpu: 250m
       memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
   env:
     - name: MONGO_URI
       value: "mongodb://mongodb-service:27017/orders"
@@ -97,6 +112,11 @@ frontend:
     requests:
       cpu: 250m
       memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 70
   env:
     - name: NEXT_PUBLIC_AUTH_API
       value: "http://auth-api-service:8000"
@@ -140,7 +160,7 @@ mongodb:
 # Ingress
 ingress:
   enabled: true
-  className: nginx
+  className: traefik
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
   hosts:
