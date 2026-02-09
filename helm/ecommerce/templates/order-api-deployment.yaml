@@ -16,6 +16,12 @@ spec:
       labels:
         app: order-api
     spec:
+      {{- if .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range .Values.global.imagePullSecrets }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
       containers:
       - name: order-api
         image: "{{ .Values.orderApi.image.repository }}:{{ .Values.orderApi.image.tag }}"
