@@ -155,6 +155,9 @@ docker-build-frontend:
 # ========================================
 # DOCKER PUSH STAGE
 # ========================================
+# ========================================
+# DOCKER PUSH STAGE
+# ========================================
 docker-push-auth-api:
   stage: docker-push
   image: docker:24
@@ -163,8 +166,8 @@ docker-push-auth-api:
   before_script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - docker pull $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA || docker build -t $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA ./auth-api
-    - docker push $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA
+    - docker pull $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA
+    - docker tag $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA $REGISTRY/auth-api:latest
     - docker push $REGISTRY/auth-api:latest
   only:
     - main
@@ -177,8 +180,8 @@ docker-push-product-api:
   before_script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - docker pull $REGISTRY/product-api:$CI_COMMIT_SHORT_SHA || docker build -t $REGISTRY/product-api:$CI_COMMIT_SHORT_SHA ./product-api
-    - docker push $REGISTRY/product-api:$CI_COMMIT_SHORT_SHA
+    - docker pull $REGISTRY/product-api:$CI_COMMIT_SHORT_SHA
+    - docker tag $REGISTRY/product-api:$CI_COMMIT_SHORT_SHA $REGISTRY/product-api:latest
     - docker push $REGISTRY/product-api:latest
   only:
     - main
@@ -191,8 +194,8 @@ docker-push-order-api:
   before_script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - docker pull $REGISTRY/order-api:$CI_COMMIT_SHORT_SHA || docker build -t $REGISTRY/order-api:$CI_COMMIT_SHORT_SHA ./order-api
-    - docker push $REGISTRY/order-api:$CI_COMMIT_SHORT_SHA
+    - docker pull $REGISTRY/order-api:$CI_COMMIT_SHORT_SHA
+    - docker tag $REGISTRY/order-api:$CI_COMMIT_SHORT_SHA $REGISTRY/order-api:latest
     - docker push $REGISTRY/order-api:latest
   only:
     - main
@@ -205,8 +208,8 @@ docker-push-frontend:
   before_script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - docker pull $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA || docker build -t $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA ./frontend
-    - docker push $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA
+    - docker pull $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA
+    - docker tag $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA $REGISTRY/frontend:latest
     - docker push $REGISTRY/frontend:latest
   only:
     - main
