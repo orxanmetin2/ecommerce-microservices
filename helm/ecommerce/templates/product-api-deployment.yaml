@@ -16,6 +16,12 @@ spec:
       labels:
         app: product-api
     spec:
+      {{- if .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range .Values.global.imagePullSecrets }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
       containers:
       - name: product-api
         image: "{{ .Values.productApi.image.repository }}:{{ .Values.productApi.image.tag }}"
