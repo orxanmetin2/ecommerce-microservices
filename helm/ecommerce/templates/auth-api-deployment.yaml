@@ -16,6 +16,12 @@ spec:
       labels:
         app: auth-api
     spec:
+      {{- if .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- range .Values.global.imagePullSecrets }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
       containers:
       - name: auth-api
         image: "{{ .Values.authApi.image.repository }}:{{ .Values.authApi.image.tag }}"
