@@ -98,7 +98,7 @@ build-frontend:
     - main
 
 # ========================================
-# DOCKER BUILD STAGE
+# DOCKER BUILD STAGE (build + save as artifact)
 # ========================================
 docker-build-auth-api:
   stage: docker-build
@@ -110,6 +110,86 @@ docker-build-auth-api:
   script:
     - docker build -t $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA ./auth-api
     - docker tag $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA $REGISTRY/auth-api:latest
+    - mkdir -p images
+    - docker save $REGISTRY/auth-api:latest -o images/auth-api.tar
+  artifacts:
+    paths:
+      - images/auth-api.tar
+    expire_in: 1 hour
+  only:
+    - main
+
+docker-build-product-api:
+  stage: docker-build
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - docker build -t $REGISTRY/product-api:$CI_COMMIT_SHORT_SHA ./product-api
+    - docker tag $REGISTRY/product-api:$CI_COMMIT_SHORT_SHA $REGISTRY/product-api:latest
+    - mkdir -p images
+    - docker save $REGISTRY/product-api:latest -o images/product-api.tar
+  artifacts:
+    paths:
+      - images/product-api.tar
+    expire_in: 1 hour
+  only:
+    - main
+
+docker-build-order-api:
+  stage: docker-build
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - docker build -t $REGISTRY/order-api:$CI_COMMIT_SHORT_SHA ./order-api
+    - docker tag $REGISTRY/order-api:$CI_COMMIT_SHORT_SHA $REGISTRY/order-api:latest
+    - mkdir -p images
+    - docker save $REGISTRY/order-api:latest -o images/order-api.tar
+  artifacts:
+    paths:
+      - images/order-api.tar
+    expire_in: 1 hour
+  only:
+    - main
+
+docker-build-frontend:
+  stage: docker-build
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - docker build -t $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA ./frontend
+    - docker tag $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA $REGISTRY/frontend:latest
+    - mkdir -p images
+    - docker save $REGISTRY/frontend:latest -o images/frontend.tar
+  artifacts:
+    paths:
+      - images/frontend.tar
+    expire_in: 1 hour
+  only:
+    - main
+
+# ========================================
+# DOCKER PUSH STAGE (load artifact + push to registry)
+# ========================================
+docker-push-auth-api:
+  stage: docker-push
+  image: docker:24
+  services:
+    - docker:24-dind
+  dependencies:
+    - docker-build-auth-api
+  before_script:
+    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - docker load -i images/auth-api.tar
     - docker push $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA
     - docker push $REGISTRY/auth-api:latest
   only:
@@ -147,80 +227,18 @@ docker-push-order-api:
   only:
     - main
 
-docker-build-frontend:
-  stage: docker-build
-  image: docker:24
-  services:
-    - docker:24-dind
-  before_script:
-    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-  script:
-    - docker build -t $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA ./frontend
-    - docker push $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA
-    - docker tag $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA $REGISTRY/frontend:latest
-    - docker push $REGISTRY/frontend:latest
-  only:
-    - main
-
-
-# ========================================
-# DOCKER PUSH STAGE
-# ========================================
-# ========================================
-# DOCKER PUSH STAGE
-# ========================================
-docker-push-auth-api:
-  stage: docker-push
-  image: docker:24
-  services:
-    - docker:24-dind
-  before_script:
-    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-  script:
-    - docker pull $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA
-    - docker tag $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA $REGISTRY/auth-api:latest
-    - docker push $REGISTRY/auth-api:latest
-  only:
-    - main
-
-docker-push-product-api:
-  stage: docker-push
-  image: docker:24
-  services:
-    - docker:24-dind
-  before_script:
-    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-  script:
-    - docker pull $REGISTRY/product-api:$CI_COMMIT_SHORT_SHA
-    - docker tag $REGISTRY/product-api:$CI_COMMIT_SHORT_SHA $REGISTRY/product-api:latest
-    - docker push $REGISTRY/product-api:latest
-  only:
-    - main
-
-docker-push-order-api:
-  stage: docker-push
-  image: docker:24
-  services:
-    - docker:24-dind
-  before_script:
-    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-  script:
-    - docker pull $REGISTRY/order-api:$CI_COMMIT_SHORT_SHA
-    - docker tag $REGISTRY/order-api:$CI_COMMIT_SHORT_SHA $REGISTRY/order-api:latest
-    - docker push $REGISTRY/order-api:latest
-  only:
-    - main
-
 docker-push-frontend:
   stage: docker-push
   image: docker:24
   services:
     - docker:24-dind
+  dependencies:
+    - docker-build-frontend
   before_script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
   script:
-    - docker pull $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA
-    - docker tag $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA $REGISTRY/frontend:latest
+    - docker load -i images/frontend.tar
+    - docker push $REGISTRY/frontend:$CI_COMMIT_SHORT_SHA
     - docker push $REGISTRY/frontend:latest
   only:
     - main
@@ -232,7 +250,7 @@ deploy-staging:
   stage: deploy-staging
   image: alpine:latest
   script:
-    - echo "Staging deployment - ArgoCD auto-sync enabled"
+    - echo "🚀 Staging deployment - ArgoCD auto-sync enabled"
     - echo "Images pushed to registry, ArgoCD will pull automatically"
   environment:
     name: staging
@@ -246,7 +264,7 @@ deploy-production:
   stage: deploy-production
   image: alpine:latest
   script:
-    - echo "Production deployment triggered manually"
+    - echo "🚀 Production deployment triggered manually"
     - echo "Approve in ArgoCD to deploy to production"
   when: manual
   environment:
