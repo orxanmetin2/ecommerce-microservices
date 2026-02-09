@@ -110,6 +110,8 @@ docker-build-auth-api:
   script:
     - docker build -t $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA ./auth-api
     - docker tag $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA $REGISTRY/auth-api:latest
+    - docker push $REGISTRY/auth-api:$CI_COMMIT_SHORT_SHA
+    - docker push $REGISTRY/auth-api:latest
   only:
     - main
 
