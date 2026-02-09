@@ -3,7 +3,7 @@ global:
   registry: registry.gitlab.com/orxanmetin2/ecommerce-microservices
   pullPolicy: IfNotPresent
   imagePullSecrets:
-    - gitlab-registry   # <- bunu əlavə et
+    - gitlab-registry
 
 authApi:
   replicaCount: 3
@@ -55,5 +55,17 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
-          service: frontend
+          service: frontend-service  # ✅
           port: 3000
+        - path: /api/auth
+          pathType: Prefix
+          service: auth-api-service  # ✅
+          port: 8000
+        - path: /api/products
+          pathType: Prefix
+          service: product-api-service  # ✅
+          port: 8080
+        - path: /api/orders
+          pathType: Prefix
+          service: order-api-service  # ✅
+          port: 8001
