@@ -1,7 +1,7 @@
 # Production environment values
 global:
   registry: registry.gitlab.com/orxanmetin2/ecommerce-microservices
-  pullPolicy: IfNotPresent
+  pullPolicy: Always  # ✅ IfNotPresent → Always
   imagePullSecrets:
     - gitlab-registry
 
@@ -36,7 +36,7 @@ frontend:
   replicaCount: 3
   image:
     tag: latest
-  env:  # ✅ Bu bölümü əlavə et
+  env:
     - name: NEXT_PUBLIC_AUTH_API
       value: "https://cheapgazos.store/api/auth"
     - name: NEXT_PUBLIC_PRODUCT_API
