@@ -26,10 +26,17 @@ frontend:
     tag: latest
   service:
     nodePort: 30081
+  env:  # ✅ Bu bölümü əlavə et
+    - name: NEXT_PUBLIC_AUTH_API
+      value: "https://staging.cheapgazos.store/api/auth"
+    - name: NEXT_PUBLIC_PRODUCT_API
+      value: "https://staging.cheapgazos.store/api/products"
+    - name: NEXT_PUBLIC_ORDER_API
+      value: "https://staging.cheapgazos.store/api/orders"
 
 ingress:
   hosts:
-    - host: staging.cheapgazos.store  # ✅ Dəyiş
+    - host: staging.cheapgazos.store
       paths:
         - path: /
           pathType: Prefix
