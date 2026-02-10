@@ -4,7 +4,7 @@ FROM node:18-alpine AS base
 FROM base AS deps
 WORKDIR /app
 COPY package*.json ./
-RUN npm install  # ✅ npm ci → npm install
+RUN npm install
 
 # Build the application
 FROM base AS builder
@@ -22,7 +22,6 @@ ENV NODE_ENV=production
 # Copy necessary files
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
 
 EXPOSE 3000
 
