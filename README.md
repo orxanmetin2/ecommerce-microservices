@@ -1,93 +1,338 @@
-# ecommerce-microservices
+# 🛒 E-Commerce Microservices Platform
 
+A production-ready e-commerce platform built with microservices architecture, Kubernetes, GitOps, and complete CI/CD automation.
 
+[![Architecture](https://img.shields.io/badge/Architecture-Microservices-blue)](./ARCHITECTURE.md)
+[![K3s](https://img.shields.io/badge/Kubernetes-K3s-326CE5)](https://k3s.io/)
+[![GitOps](https://img.shields.io/badge/GitOps-ArgoCD-EF7B4D)](https://argo-cd.readthedocs.io/)
+[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitLab-FC6D26)](https://gitlab.com/)
 
-## Getting started
+##  Live Demo
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **Production:** https://cheapgazos.store
+- **Staging:** https://staging.cheapgazos.store
+- **ArgoCD:** https://3.143.242.199:30353 (admin / q3tYGrynEAr8VVz8)
+- **Grafana:** http://3.143.242.199:30300
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+##  Table of Contents
 
-## Add your files
+- [Features](#-features)
+- [Architecture](#-architecture)
+- [Tech Stack](#-tech-stack)
+- [Quick Start](#-quick-start)
+- [Project Structure](#-project-structure)
+- [CI/CD Pipeline](#-cicd-pipeline)
+- [Deployment](#-deployment)
+- [Monitoring](#-monitoring)
+- [Troubleshooting](#-troubleshooting)
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Features
 
+### Application Features
+-  JWT-based authentication with Redis session management
+-  Product catalog with PostgreSQL database
+-  Order management with MongoDB
+-  Server-side rendered frontend (Next.js)
+
+### DevOps Features
+-  **GitOps:** ArgoCD for declarative deployments
+-  **CI/CD:** 6-stage automated pipeline (test → build → deploy)
+-  **Autoscaling:** HPA based on CPU metrics
+-  **Monitoring:** Prometheus + Grafana dashboards
+-  **SSL/TLS:** Cloudflare integration with origin certificates
+-  **Ingress:** Traefik for path-based routing
+-  **Containerization:** Multi-stage Docker builds
+-  **Orchestration:** K3s Kubernetes cluster
+
+##  Architecture
+
+![Architecture Diagram](./ARCHITECTURE.md)
+
+### Infrastructure
+- **Cloud:** AWS EC2 (2x t3.xlarge instances)
+- **Kubernetes:** K3s lightweight distribution
+- **Networking:** Cloudflare DNS + SSL termination
+- **Storage:** Local-path-provisioner for persistent volumes
+
+### Microservices
+| Service | Technology | Database | Port |
+|---------|-----------|----------|------|
+| Auth API | Python/FastAPI | Redis | 8000 |
+| Product API | Java/Spring Boot | PostgreSQL | 8080 |
+| Order API | Node.js/Express | MongoDB | 8001 |
+| Frontend | Next.js/React | - | 3000 |
+
+### Environments
+- **Staging:** Single replica, auto-sync, development testing
+- **Production:** 3 replicas, manual sync, HA configuration
+
+## 🛠️ Tech Stack
+
+**Backend:**
+- Python 3.11 (FastAPI)
+- Java 17 (Spring Boot)
+- Node.js 18 (Express)
+
+**Frontend:**
+- Next.js 14
+- React 18
+- Tailwind CSS
+
+**Infrastructure:**
+- Kubernetes (K3s)
+- Docker
+- ArgoCD
+- Traefik
+- Helm
+
+**CI/CD:**
+- GitLab CI/CD
+- GitLab Container Registry
+
+**Monitoring:**
+- Prometheus
+- Grafana
+
+**Databases:**
+- Redis 7
+- PostgreSQL 15
+- MongoDB 7
+
+##  Quick Start
+
+### Prerequisites
+- AWS Account
+- GitLab Account
+- Cloudflare Account
+- kubectl CLI
+- helm CLI
+
+### 1. Infrastructure Setup
+```bash
+# Launch 2x EC2 instances (Ubuntu 24.04, t3.xlarge)
+# Security group: Allow ports 22, 80, 443, 6443, 30000-32767
+
+# On Master Node:
+curl -sfL https://get.k3s.io | sh -
+sudo cat /var/lib/rancher/k3s/server/node-token  # Save this token
+
+# On Worker Node:
+curl -sfL https://get.k3s.io | K3S_URL=https://MASTER_IP:6443 K3S_TOKEN=<token> sh -
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/orxanmetin2/ecommerce-microservices.git
-git branch -M main
-git push -uf origin main
+
+### 2. ArgoCD Installation
+```bash
+# Create namespace
+kubectl create namespace argocd
+
+# Install ArgoCD
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+# Expose ArgoCD (NodePort)
+kubectl patch svc argocd-server -n argocd -p '{"spec":{"type":"NodePort"}}'
+
+# Get initial password
+kubectl get secret argocd-initial-admin-secret -n argocd -o jsonpath='{.data.password}' | base64 -d
 ```
 
-## Integrate with your tools
+### 3. GitLab CI/CD Setup
+```bash
+# Add CI/CD variables in GitLab:
+CI_REGISTRY_USER=<gitlab-username>
+CI_REGISTRY_PASSWORD=<gitlab-token>
+```
 
-* [Set up project integrations](https://gitlab.com/orxanmetin2/ecommerce-microservices/-/settings/integrations)
+### 4. Deploy Applications
+```bash
+# Create namespaces
+kubectl create namespace staging
+kubectl create namespace production
 
-## Collaborate with your team
+# Create image pull secrets
+kubectl create secret docker-registry gitlab-registry \
+  --docker-server=registry.gitlab.com \
+  --docker-username=<username> \
+  --docker-password=<token> \
+  -n staging
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+kubectl create secret docker-registry gitlab-registry \
+  --docker-server=registry.gitlab.com \
+  --docker-username=<username> \
+  --docker-password=<token> \
+  -n production
 
-## Test and Deploy
+# ArgoCD will auto-deploy on Git push
+```
 
-Use the built-in continuous integration in GitLab.
+### 5. Cloudflare SSL Setup
+```bash
+# 1. Add domain to Cloudflare
+# 2. Update nameservers at registrar
+# 3. Create Origin Certificate
+# 4. Create Kubernetes secrets:
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+kubectl create secret tls cheapgazos-tls \
+  --cert=origin-cert.pem \
+  --key=origin-key.pem \
+  -n staging
 
-***
+kubectl create secret tls cheapgazos-tls \
+  --cert=origin-cert.pem \
+  --key=origin-key.pem \
+  -n production
+```
 
-# Editing this README
+##  Project Structure
+```
+ecommerce-microservices/
+├── auth-api/              # Python FastAPI authentication service
+│   ├── Dockerfile
+│   └── requirements.txt
+├── product-api/           # Java Spring Boot product catalog
+│   ├── Dockerfile
+│   └── pom.xml
+├── order-api/             # Node.js Express order service
+│   ├── Dockerfile
+│   └── package.json
+├── frontend/              # Next.js React frontend
+│   ├── Dockerfile
+│   └── package.json
+├── helm/ecommerce/        # Helm chart
+│   ├── Chart.yaml
+│   ├── values.yaml
+│   ├── values-staging.yaml
+│   ├── values-production.yaml
+│   └── templates/
+├── .gitlab-ci.yml         # CI/CD pipeline
+├── ARCHITECTURE.md        # Architecture documentation
+└── README.md              # This file
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+##  CI/CD Pipeline
 
-## Suggestions for a good README
+### Pipeline Stages
+```yaml
+stages:
+  - test          # Unit tests, linting
+  - build         # Application build
+  - docker-build  # Container image build
+  - docker-push   # Push to GitLab registry
+  - deploy-staging    # Auto-deploy to staging
+  - deploy-production # Manual deploy to production
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Image Tagging Strategy
+- `latest` - Always points to latest build
+- `$CI_COMMIT_SHORT_SHA` - Immutable commit-based tag
 
-## Name
-Choose a self-explaining name for your project.
+### Deployment Flow
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+1. **Developer** pushes code to `main` branch
+2. **GitLab CI** runs 6-stage pipeline
+3. **Docker images** built and pushed to registry
+4. **ArgoCD** (staging) auto-syncs and deploys
+5. **Manual approval** required for production
+6. **HPA** scales pods based on CPU metrics
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+##  Monitoring
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Prometheus Metrics
+- Pod CPU/Memory usage
+- Request rate and latency
+- Database connections
+- Custom application metrics
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Grafana Dashboards
+- Kubernetes cluster overview
+- Pod resource usage
+- Application performance
+- Database metrics
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+**Access:** http://3.143.242.199:30300
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+##  Troubleshooting
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Common Issues
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+**Pods stuck in ImagePullBackOff:**
+```bash
+# Check image pull secrets
+kubectl get secrets -n production
+kubectl describe pod <pod-name> -n production
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+**ArgoCD out of sync:**
+```bash
+# Hard refresh
+kubectl patch application ecommerce-production -n argocd \
+  --type merge -p '{"metadata":{"annotations":{"argocd.argoproj.io/refresh":"hard"}}}'
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+**SSL certificate issues:**
+```bash
+# Verify secret exists
+kubectl get secret cheapgazos-tls -n production
+kubectl describe ingress ecommerce-ingress -n production
+```
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+**HPA not scaling:**
+```bash
+# Check metrics-server
+kubectl get pods -n kube-system | grep metrics
+kubectl top nodes
+kubectl top pods -n production
+```
 
-## License
-For open source projects, say how it is licensed.
+##  Configuration
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Environment Variables
+
+**Staging:**
+- `NEXT_PUBLIC_AUTH_API=https://staging.cheapgazos.store/api/auth`
+- `NEXT_PUBLIC_PRODUCT_API=https://staging.cheapgazos.store/api/products`
+- `NEXT_PUBLIC_ORDER_API=https://staging.cheapgazos.store/api/orders`
+
+**Production:**
+- `NEXT_PUBLIC_AUTH_API=https://cheapgazos.store/api/auth`
+- `NEXT_PUBLIC_PRODUCT_API=https://cheapgazos.store/api/products`
+- `NEXT_PUBLIC_ORDER_API=https://cheapgazos.store/api/orders`
+
+### Resource Limits
+
+**Staging:** 1 replica per service, minimal resources
+**Production:** 3 replicas, HA configuration
+
+| Service | CPU Request | CPU Limit | Memory Request | Memory Limit |
+|---------|------------|-----------|----------------|--------------|
+| Auth API | 250m | 500m | 256Mi | 512Mi |
+| Product API | 500m | 1000m | 512Mi | 1Gi |
+| Order API | 250m | 500m | 256Mi | 512Mi |
+| Frontend | 250m | 500m | 256Mi | 512Mi |
+
+##  Security
+
+- **Network Policies:** Namespace isolation
+- **RBAC:** Role-based access control
+- **Secrets:** Kubernetes secrets for sensitive data
+- **Image Security:** Private registry with authentication
+- **SSL/TLS:** End-to-end encryption
+- **Pod Security:** Non-root containers
+
+##  Additional Resources
+
+- [Architecture Details](./ARCHITECTURE.md)
+- [ArgoCD Documentation](https://argo-cd.readthedocs.io/)
+- [K3s Documentation](https://docs.k3s.io/)
+- [Helm Charts](./helm/ecommerce/)
+
+##  Team
+
+**DevOps Engineer:** Orkhan Guliyev
+
+##  License
+
+This project is for educational and portfolio purposes.
+
+---
+
+**  Star this repo if you find it helpful!**
