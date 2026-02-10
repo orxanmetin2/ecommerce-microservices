@@ -36,6 +36,13 @@ frontend:
   replicaCount: 3
   image:
     tag: latest
+  env:  # ✅ Bu bölümü əlavə et
+    - name: NEXT_PUBLIC_AUTH_API
+      value: "https://cheapgazos.store/api/auth"
+    - name: NEXT_PUBLIC_PRODUCT_API
+      value: "https://cheapgazos.store/api/products"
+    - name: NEXT_PUBLIC_ORDER_API
+      value: "https://cheapgazos.store/api/orders"
 
 redis:
   persistence:
@@ -51,7 +58,7 @@ mongodb:
 
 ingress:
   hosts:
-    - host: cheapgazos.store  # ✅ Dəyiş
+    - host: cheapgazos.store
       paths:
         - path: /
           pathType: Prefix
