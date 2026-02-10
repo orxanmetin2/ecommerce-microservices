@@ -117,13 +117,14 @@ frontend:
     minReplicas: 2
     maxReplicas: 4
     targetCPUUtilizationPercentage: 70
+  frontend:
   env:
     - name: NEXT_PUBLIC_AUTH_API
-      value: "http://auth-api-service:8000"
+      value: "https://staging.cheapgazos.store/api/auth"  # ✅ External URL
     - name: NEXT_PUBLIC_PRODUCT_API
-      value: "http://product-api-service:8080"
+      value: "https://staging.cheapgazos.store/api/products"
     - name: NEXT_PUBLIC_ORDER_API
-      value: "http://order-api-service:8001"
+      value: "https://staging.cheapgazos.store/api/orders"
 
 # Databases
 redis:
